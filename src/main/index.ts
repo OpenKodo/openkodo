@@ -52,6 +52,7 @@ import { ignoreInheritedWslHostsGateState } from '../shared/remote-runtime/wsl-h
 import { registerOpenKodoProtocolClient } from './startup/open-routing/openkodo-protocol-registration'
 import { resolveOpenKodoHome } from '../shared/home/openkodo-home'
 import {
+  completeOpenKodoHandoff,
   completeOpenKodoProtocol,
   openKodoHandoffCode,
   openKodoHandoffFromArgs
@@ -110,9 +111,10 @@ function requestDesktopActivation(argv: readonly string[] = []): void {
   // Windows and Linux hand protocol URLs to the second instance as plain argv.
   const openkodoCode = openKodoHandoffFromArgs(argv)
   if (openkodoCode && !isOpenkododSidecarLaunch()) {
-    void completeOpenKodoProtocol(
-      `openkodo://openkodo/connect?code=${encodeURIComponent(openkodoCode)}`
-    )
+    // The code is already parsed here; complete it directly. Rebuilding a URL and re-parsing
+    // it produced `openkodo://openkodo/connect`, which `openKodoHandoffCode` rejects, so
+    // Windows/Linux signed in but the window never left the browser-wait state.
+    void completeOpenKodoHandoff(openkodoCode)
       .then(() => focusExistingWindow())
       .catch(() => undefined)
     return
@@ -197,7 +199,7 @@ if (preflightReady) {
     void readWslInstallation()
   }
   app.on('open-url', (event, url) => {
-    // openkodo://openkodo/connect — the browser just finished auth for this app.
+    // openkodo://connect — the browser just finished auth for this app.
     if (openKodoHandoffCode(url)) {
       event.preventDefault()
       void completeOpenKodoProtocol(url)
