@@ -1,6 +1,7 @@
 import { shell } from 'electron'
 import { clearOpenKodoKey, hasOpenKodoKey, readOpenKodoKey, saveOpenKodoKey } from './credentials'
 import { configureOpenCodeForOpenKodo, removeOpenKodoFromOpenCode } from './opencode-config'
+import { OPENKODO_CONNECT_URL } from './handoff-url'
 
 const BASE = (process.env.OPENKODO_API ?? 'https://openkodo.dev').replace(/\/$/, '')
 
@@ -104,7 +105,7 @@ export async function completeOpenKodoHandoff(code: string): Promise<OpenKodoLog
 // back; nothing has to be typed.
 export async function startOpenKodoBrowserLogin(): Promise<OpenKodoLoginState> {
   stopPolling()
-  const uri = `${BASE}/activate?redirect=${encodeURIComponent('openkodo://connect')}`
+  const uri = `${BASE}/activate?redirect=${encodeURIComponent(OPENKODO_CONNECT_URL)}`
   state = { status: 'browser', verificationUri: uri }
   void shell.openExternal(uri)
   return state
