@@ -15,7 +15,9 @@ export function OpenKodoProfileSignOutConfirmDialog({
   onOpenChange,
   onConfirm,
   signingOut,
-  returnFocusTo
+  returnFocusTo,
+  title,
+  description
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -26,6 +28,9 @@ export function OpenKodoProfileSignOutConfirmDialog({
    * at close time, so the caller can fall back when its own button has gone.
    */
   returnFocusTo?: () => HTMLElement | null
+  /** Overrides the cloud-profile copy for the provider account, which loses only its API key. */
+  title?: string
+  description?: string
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -53,13 +58,15 @@ export function OpenKodoProfileSignOutConfirmDialog({
       >
         <DialogHeader>
           <DialogTitle>
-            {t('auto.components.openkodo.profiles.signout.confirm.title', 'Sign out of OpenKodo?')}
+            {title ??
+              t('auto.components.openkodo.profiles.signout.confirm.title', 'Sign out of OpenKodo?')}
           </DialogTitle>
           <DialogDescription>
-            {t(
-              'auto.components.openkodo.profiles.signout.confirm.description',
-              "Artifacts and relay will be unavailable until you sign in again. Your local projects and worktrees won't be affected."
-            )}
+            {description ??
+              t(
+                'auto.components.openkodo.profiles.signout.confirm.description',
+                "Artifacts and relay will be unavailable until you sign in again. Your local projects and worktrees won't be affected."
+              )}
           </DialogDescription>
         </DialogHeader>
 

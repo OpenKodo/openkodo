@@ -1,24 +1,14 @@
 import { useEffect, useState } from 'react'
+import type { OpenKodoUsage } from '../../../../../../preload/api-types'
 import { useTranslate } from '../../../../i18n/use-translate'
 import { Button } from '../../../ui/button'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-
-type LoginState =
-  | { status: 'idle' }
-  | { status: 'pending'; userCode: string; verificationUri: string; expiresAt: number }
-  | { status: 'browser'; verificationUri: string }
-  | { status: 'connected'; email: string; plan: string; openCodePath: string }
-  | { status: 'expired' | 'error'; message: string }
-
-type Usage = {
-  email?: string
-  cost_5h_micros: number
-  cost_7d_micros: number
-  credits_remaining_micros: number
-  credits_per_5h_micros: number
-  credits_per_week_micros: number
-  credits_included_micros: number
-}
+import {
+  refreshOpenKodoProviderAccount,
+  signInOpenKodoProvider,
+  signOutOpenKodoProvider,
+  useOpenKodoProviderAccount
+} from '@/runtime/provider-accounts/sign-in/openkodo-provider-sign-in'
 
 const usd = (micros: number): string => `$${(micros / 1_000_000).toFixed(2)}`
 
@@ -47,54 +37,35 @@ function Meter({
   )
 }
 
-// Sign-in runs in the main process; this pane only shows the code and polls.
+// Sign-in runs in the main process; the shared store follows it for the sidebar too.
 export function OpenKodoAccountsSection(): React.JSX.Element {
   const t = useTranslate()
-  const [connected, setConnected] = useState(false)
-  const [login, setLogin] = useState<LoginState>({ status: 'idle' })
-  const [usage, setUsage] = useState<Usage | null>(null)
-  const [busy, setBusy] = useState(false)
+  const account = useOpenKodoProviderAccount()
+  const [usage, setUsage] = useState<OpenKodoUsage | null>(null)
+  const [refreshNonce, setRefreshNonce] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    void (async (): Promise<void> => {
+      const next = account.connected ? await window.api.openkodo.usage() : null
+      if (!cancelled) {
+        setUsage(next)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [account.connected, refreshNonce])
 
   const refresh = async (): Promise<void> => {
-    const status = await window.api.openkodo.status()
-    setConnected(status.connected)
-    setLogin(status.login)
-    setUsage(status.connected ? await window.api.openkodo.usage() : null)
+    await refreshOpenKodoProviderAccount()
+    setRefreshNonce((nonce) => nonce + 1)
   }
 
-  useEffect(() => {
-    void refresh()
-  }, [])
-
-  useEffect(() => {
-    if (login.status !== 'pending' && login.status !== 'browser') {
-      return
-    }
-    const timer = window.setInterval(async () => {
-      const next = await window.api.openkodo.loginState()
-      setLogin(next)
-      if (next.status !== 'pending') {
-        window.clearInterval(timer)
-        await refresh()
-      }
-    }, 2000)
-    return () => window.clearInterval(timer)
-  }, [login.status])
-
-  const connect = async (mode: 'browser' | 'code' = 'browser'): Promise<void> => {
-    setBusy(true)
-    const started =
-      mode === 'browser' ? window.api.openkodo.loginBrowser() : window.api.openkodo.loginStart()
-    setLogin(await started.finally(() => setBusy(false)))
-  }
-
-  const disconnect = async (): Promise<void> => {
-    await window.api.openkodo.logout()
-    await refresh()
-  }
+  const { login } = account
 
   const body = (): React.JSX.Element => {
-    if (connected) {
+    if (account.connected) {
       return (
         <div className="space-y-3 py-2">
           <div className="flex items-center justify-between text-sm">
@@ -134,7 +105,7 @@ export function OpenKodoAccountsSection(): React.JSX.Element {
             <Button variant="ghost" size="sm" onClick={() => void refresh()}>
               {t('auto.components.settings.OpenKodo.refresh', 'Refresh')}
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => void disconnect()}>
+            <Button variant="ghost" size="sm" onClick={() => void signOutOpenKodoProvider()}>
               {t('auto.components.settings.OpenKodo.disconnect', 'Disconnect')}
             </Button>
           </div>
@@ -187,11 +158,7 @@ export function OpenKodoAccountsSection(): React.JSX.Element {
     return (
       <div className="space-y-2 py-2">
         {login.status === 'expired' || login.status === 'error' ? (
-          <p className="text-sm text-destructive">
-            {'message' in login
-              ? login.message
-              : t('auto.components.settings.OpenKodo.failed', 'Sign-in failed.')}
-          </p>
+          <p className="text-sm text-destructive">{login.message}</p>
         ) : null}
         <p className="text-sm text-muted-foreground">
           {t(
@@ -200,12 +167,21 @@ export function OpenKodoAccountsSection(): React.JSX.Element {
           )}
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" disabled={busy} onClick={() => void connect('browser')}>
-            {busy
+          <Button
+            size="sm"
+            disabled={account.signingIn}
+            onClick={() => void signInOpenKodoProvider('browser')}
+          >
+            {account.signingIn
               ? t('auto.components.settings.OpenKodo.starting', 'Starting…')
               : t('auto.components.settings.OpenKodo.connectBrowser', 'Continue in browser')}
           </Button>
-          <Button variant="ghost" size="sm" disabled={busy} onClick={() => void connect('code')}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={account.signingIn}
+            onClick={() => void signInOpenKodoProvider('code')}
+          >
             {t('auto.components.settings.OpenKodo.useCode', 'Use a device code')}
           </Button>
         </div>
