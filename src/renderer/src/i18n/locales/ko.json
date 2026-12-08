@@ -13863,9 +13863,9 @@
         },
         "OpenKodo": {
           "account": "계정",
-          "last5h": "최근 5시간",
-          "last7d": "최근 7일",
-          "thisMonth": "이번 달"
+          "quota5h": "5시간 구간",
+          "quotaWeek": "주간",
+          "quotaMonth": "월간"
         }
       },
       "right": {

@@ -13501,9 +13501,9 @@
         },
         "OpenKodo": {
           "account": "アカウント",
-          "last5h": "過去 5 時間",
-          "last7d": "過去 7 日間",
-          "thisMonth": "今月"
+          "quota5h": "5 時間枠",
+          "quotaWeek": "週次",
+          "quotaMonth": "月次"
         }
       },
       "right": {

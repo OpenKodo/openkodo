@@ -10238,9 +10238,9 @@
         },
         "OpenKodo": {
           "account": "Conta",
-          "last5h": "Últimas 5 horas",
-          "last7d": "Últimos 7 dias",
-          "thisMonth": "Este mês"
+          "quota5h": "Janela de 5 horas",
+          "quotaWeek": "Semanal",
+          "quotaMonth": "Mensal"
         }
       },
       "right": {

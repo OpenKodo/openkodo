@@ -34,17 +34,17 @@ export function OpenKodoUsageMeters({ usage }: { usage: OpenKodoUsage }): React.
   return (
     <div className="space-y-2">
       <Meter
-        label={t('auto.components.settings.OpenKodo.last5h', 'Last 5 hours')}
+        label={t('auto.components.settings.OpenKodo.quota5h', '5 hour window')}
         used={usage.cost_5h_micros}
         cap={usage.credits_per_5h_micros}
       />
       <Meter
-        label={t('auto.components.settings.OpenKodo.last7d', 'Last 7 days')}
+        label={t('auto.components.settings.OpenKodo.quotaWeek', 'Weekly')}
         used={usage.cost_7d_micros}
         cap={usage.credits_per_week_micros}
       />
       <Meter
-        label={t('auto.components.settings.OpenKodo.thisMonth', 'This month')}
+        label={t('auto.components.settings.OpenKodo.quotaMonth', 'Monthly')}
         used={Math.max(0, usage.credits_included_micros - usage.credits_remaining_micros)}
         cap={usage.credits_included_micros}
       />

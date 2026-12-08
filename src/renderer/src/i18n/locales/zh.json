@@ -13994,9 +13994,9 @@
         },
         "OpenKodo": {
           "account": "账号",
-          "last5h": "最近 5 小时",
-          "last7d": "最近 7 天",
-          "thisMonth": "本月"
+          "quota5h": "5小时额度",
+          "quotaWeek": "周额度",
+          "quotaMonth": "月额度"
         }
       },
       "right": {

@@ -14822,9 +14822,9 @@
         },
         "OpenKodo": {
           "account": "Hesap",
-          "last5h": "Son 5 saat",
-          "last7d": "Son 7 gün",
-          "thisMonth": "Bu ay"
+          "quota5h": "5 saatlik pencere",
+          "quotaWeek": "Haftalık",
+          "quotaMonth": "Aylık"
         }
       },
       "right": {
