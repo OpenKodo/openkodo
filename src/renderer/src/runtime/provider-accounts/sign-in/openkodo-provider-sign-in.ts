@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import type { OpenKodoLoginState } from '../../../../../preload/api-types'
+import type { OpenKodoLoginState, OpenKodoUsage } from '../../../../../preload/api-types'
 
 /**
  * The OpenKodo *provider* account (an API key written into OpenCode), not the cloud profile.
@@ -11,6 +11,7 @@ import type { OpenKodoLoginState } from '../../../../../preload/api-types'
 export type OpenKodoProviderAccount = {
   connected: boolean
   login: OpenKodoLoginState
+  usage: OpenKodoUsage | null
   /** A sign-in this client started and is still following. */
   signingIn: boolean
 }
@@ -20,6 +21,7 @@ export type OpenKodoProviderSignInMode = 'browser' | 'code'
 const SIGNED_OUT: OpenKodoProviderAccount = {
   connected: false,
   login: { status: 'idle' },
+  usage: null,
   signingIn: false
 }
 const POLL_INTERVAL_MS = 2000
@@ -59,9 +61,22 @@ export async function refreshOpenKodoProviderAccount(): Promise<void> {
   try {
     const status = await window.api.openkodo.status()
     loaded = true
-    publish({ connected: status.connected, login: status.login })
+    publish({
+      connected: status.connected,
+      login: status.login,
+      usage: status.connected ? await readUsage() : null
+    })
   } catch {
     loaded = true
+  }
+}
+
+// Usage is decoration: a signed-in account still works when the quota call fails.
+async function readUsage(): Promise<OpenKodoUsage | null> {
+  try {
+    return await window.api.openkodo.usage()
+  } catch {
+    return null
   }
 }
 
@@ -101,6 +116,7 @@ export async function signInOpenKodoProvider(
       publish({ login: next })
       if (next.status === 'connected') {
         publish({ connected: true, signingIn: false })
+        void readUsage().then((usage) => publish({ usage }))
         toast.success(translate('auto.components.sidebar.SidebarAuthButton.signedIn', 'Signed in'))
         return
       }
@@ -137,7 +153,7 @@ export async function signOutOpenKodoProvider(): Promise<boolean> {
     signInFailed(error instanceof Error ? error.message : String(error))
     return false
   }
-  publish({ connected: false, login: { status: 'idle' }, signingIn: false })
+  publish({ connected: false, login: { status: 'idle' }, usage: null, signingIn: false })
   return true
 }
 

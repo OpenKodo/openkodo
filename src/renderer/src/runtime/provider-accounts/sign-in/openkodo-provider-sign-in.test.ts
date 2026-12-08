@@ -20,8 +20,6 @@ const CONNECTED: OpenKodoLoginState = {
   plan: 'pro',
   openCodePath: 'C:/Users/me/opencode.json'
 }
-// One poll interval in the store; the test waits on the real clock rather than faking it.
-const POLL_MS = 2000
 
 function stubOpenKodo(overrides: Record<string, unknown>): void {
   vi.stubGlobal('window', {
@@ -49,47 +47,39 @@ afterEach(() => {
 })
 
 describe('OpenKodo provider sign-in', () => {
-  it(
-    'follows the browser handoff until the host reports the account connected',
-    async () => {
-      const states = [BROWSER, CONNECTED]
-      const loginState = vi.fn(async () => states.shift() ?? CONNECTED)
-      stubOpenKodo({ loginState })
-      const store = await loadStore()
+  it('follows the browser handoff until the host reports the account connected', async () => {
+    const states = [BROWSER, CONNECTED]
+    const loginState = vi.fn(async () => states.shift() ?? CONNECTED)
+    stubOpenKodo({ loginState })
+    const store = await loadStore()
 
-      const signIn = store.signInOpenKodoProvider('browser')
-      await vi.waitFor(() => expect(store.getOpenKodoProviderAccount().signingIn).toBe(true))
-      await signIn
+    const signIn = store.signInOpenKodoProvider('browser')
+    await vi.waitFor(() => expect(store.getOpenKodoProviderAccount().signingIn).toBe(true))
+    await signIn
 
-      expect(loginState).toHaveBeenCalledTimes(2)
-      expect(store.getOpenKodoProviderAccount()).toMatchObject({
-        connected: true,
-        signingIn: false
-      })
-    },
-    POLL_MS * 5
-  )
+    expect(loginState).toHaveBeenCalledTimes(2)
+    expect(store.getOpenKodoProviderAccount()).toMatchObject({
+      connected: true,
+      signingIn: false
+    })
+  })
 
-  it(
-    'stops following and reports signed out when the person signs out mid-flow',
-    async () => {
-      const loginState = vi.fn(async () => BROWSER)
-      stubOpenKodo({ loginState })
-      const store = await loadStore()
+  it('stops following and reports signed out when the person signs out mid-flow', async () => {
+    const loginState = vi.fn(async () => BROWSER)
+    stubOpenKodo({ loginState })
+    const store = await loadStore()
 
-      const signIn = store.signInOpenKodoProvider('browser')
-      await vi.waitFor(() => expect(store.getOpenKodoProviderAccount().signingIn).toBe(true))
+    const signIn = store.signInOpenKodoProvider('browser')
+    await vi.waitFor(() => expect(store.getOpenKodoProviderAccount().signingIn).toBe(true))
 
-      expect(await store.signOutOpenKodoProvider()).toBe(true)
-      await signIn
+    expect(await store.signOutOpenKodoProvider()).toBe(true)
+    await signIn
 
-      expect(loginState).not.toHaveBeenCalled()
-      expect(store.getOpenKodoProviderAccount()).toMatchObject({
-        connected: false,
-        signingIn: false,
-        login: { status: 'idle' }
-      })
-    },
-    POLL_MS * 5
-  )
+    expect(loginState).not.toHaveBeenCalled()
+    expect(store.getOpenKodoProviderAccount()).toMatchObject({
+      connected: false,
+      signingIn: false,
+      login: { status: 'idle' }
+    })
+  })
 })

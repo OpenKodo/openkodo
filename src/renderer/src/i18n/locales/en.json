@@ -8799,7 +8799,11 @@
           "signOutTitle": "Sign out of your OpenKodo account?",
           "signOutDescription": "This removes the account key saved on this device and clears the OpenCode provider. Your local projects and worktrees stay untouched.",
           "signedIn": "Signed in",
-          "timedOut": "Sign-in timed out. Try again."
+          "timedOut": "Sign-in timed out. Try again.",
+          "usageUnavailable": "Usage is unavailable right now.",
+          "account": "Account",
+          "plan": "{{plan}} plan",
+          "loginWithOpenKodo": "Login with OpenKodo"
         }
       },
       "shared": {

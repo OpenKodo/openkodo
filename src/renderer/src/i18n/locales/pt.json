@@ -10235,6 +10235,12 @@
           "cancel": "Cancelar",
           "confirm": "Remover",
           "unknownHost": "Host desconhecido"
+        },
+        "OpenKodo": {
+          "account": "Conta",
+          "last5h": "Últimas 5 horas",
+          "last7d": "Últimos 7 dias",
+          "thisMonth": "Este mês"
         }
       },
       "right": {
@@ -13389,6 +13395,16 @@
           "browseFolder": "Procurar pasta…",
           "cloneFromUrl": "Clonar a partir de URL…",
           "createNewProject": "Criar novo projeto…"
+        },
+        "SidebarAuthButton": {
+          "signOutTitle": "Sair da sua conta OpenKodo?",
+          "signOutDescription": "Isso remove a chave da conta salva neste dispositivo e limpa o provedor do OpenCode. Seus projetos e worktrees locais não são afetados.",
+          "signedIn": "Sessão iniciada",
+          "timedOut": "O tempo de login expirou. Tente novamente.",
+          "loginWithOpenKodo": "Entrar com OpenKodo",
+          "plan": "Plano {{plan}}",
+          "usageUnavailable": "O uso não está disponível agora.",
+          "account": "Conta"
         }
       },
       "editor": {
