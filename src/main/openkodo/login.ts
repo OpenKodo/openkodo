@@ -3,7 +3,7 @@ import { clearOpenKodoKey, hasOpenKodoKey, readOpenKodoKey, saveOpenKodoKey } fr
 import { configureOpenCodeForOpenKodo, removeOpenKodoFromOpenCode } from './opencode-config'
 import { OPENKODO_CONNECT_URL } from './handoff-url'
 
-const BASE = (process.env.OPENKODO_API ?? 'https://openkodo.dev').replace(/\/$/, '')
+const BASE = (process.env.OPENKODO_API ?? 'https://openkodo.ai').replace(/\/$/, '')
 
 export type OpenKodoLoginState =
   | { status: 'idle' }
