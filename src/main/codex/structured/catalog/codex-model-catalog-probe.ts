@@ -20,6 +20,7 @@ import { isMissingProviderExecutable } from '../../../provider-process/provider-
 import { CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS } from '../../../codex-cli/codex-read-only-app-server-args'
 import { runCodexAppServerSession } from '../../app-server/codex-app-server-session'
 import { fetchCodexModelCatalogListing } from './codex-structured-model-catalog'
+import { openKodoCodexCatalog } from '../../../openkodo/codex-provider'
 import { codexProjectConfigIsolationArgs } from './codex-project-config-isolation'
 import { applyCodexConfiguredLaunchDefaults } from '../launch/codex-configured-launch-defaults'
 import {
@@ -105,6 +106,7 @@ export function createCodexModelCatalogProbe(
         : definedEnv(environment)),
       CODEX_HOME: accountHomePath
     }
+    const openKodo = await openKodoCodexCatalog()
     return {
       inputStamp: await agentModelCatalogInputStamp({
         command,
@@ -118,7 +120,8 @@ export function createCodexModelCatalogProbe(
               : accountHomePath,
             'config.toml'
           )
-        ]
+        ],
+        extra: openKodo.fingerprint
       }),
       identity: { command, args, cwd: listIn, overlay: Object.entries(overlay).sort() },
       run: async (
@@ -219,13 +222,17 @@ export function createCodexModelCatalogProbe(
           throw error
         })
         assertStructuredAgentResolutionCurrent(runOperation)
-        if (listing.models.length === 0) {
+        const models = [
+          ...listing.models,
+          ...openKodo.models.filter((model) => !listing.models.some((row) => row.id === model.id))
+        ]
+        if (models.length === 0) {
           if (unavailable) {
             throw new AgentModelCatalogUnavailableError(unavailable)
           }
           throw new Error('codex app-server listed no models')
         }
-        return successFromListing(listing, unavailable)
+        return successFromListing({ ...listing, models }, unavailable)
       }
     }
   }

@@ -996,7 +996,9 @@
 1 src/main/persistence/window-save-divergence.ts
 13 src/main/pi/managed-extensions/legacy-omp-overlay-migration.ts
 3 src/main/pi/managed-extensions/titlebar-extension-service.ts
-2 src/main/pi/rpc/launch/rpc-launch-resolution.ts
+1 src/main/pi/rpc-runtime-registration.ts # provider extension args at launch registration (one-shot)
+3 src/main/pi/rpc/launch/rpc-launch-resolution.ts # provider extension args/readiness at session start (one-shot per launch)
+1 src/main/pi/rpc/options/rpc-model-catalog-probe.ts # provider extension args for the listing probe
 1 src/main/plugins/appearance/plugin-appearance-service.ts
 1 src/main/plugins/bootstrap/plugin-bundled-bootstrap.ts
 1 src/main/plugins/catalog/plugin-marketplace-installer.ts
@@ -1091,13 +1093,13 @@
 1 src/main/ripgrep/bundled-ripgrep-text-search.ts
 1 src/main/runtime/agent-session/environment/structured-agent-account-home.ts
 2 src/main/runtime/agent-session/environment/structured-session-child-env.ts
-2 src/main/runtime/agent-session/installation/runtime-structured-agent-host.ts
-3 src/main/runtime/agent-session/installation/structured-agent-runtime-metadata.ts
+3 src/main/runtime/agent-session/installation/runtime-structured-agent-host.ts # provider extension args through configured args (one-shot per launch)
+4 src/main/runtime/agent-session/installation/structured-agent-runtime-metadata.ts
 3 src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts # claudeStructuredLaunchPart now names claudeOwnServerNames (one config lookup per launch with host servers)
 1 src/main/runtime/agent-session/installation/structured-agent-session-host-assembly.ts
 1 src/main/runtime/agent-session/installation/structured-agent-session-runtime-teardown.ts
 2 src/main/runtime/agent-session/installation/structured-agent-session-runtime.ts
-1 src/main/runtime/agent-session/model-catalog/structured-agent-model-catalog-discovery.ts
+2 src/main/runtime/agent-session/model-catalog/structured-agent-model-catalog-discovery.ts # awaits provider extension readiness before a probe
 1 src/main/runtime/agent-session/ownership/agent-session-claim-identity.ts
 4 src/main/runtime/agent-session/ownership/agent-session-process-identity-probe.ts
 1 src/main/runtime/agent-session/records/agent-session-record-store-slot.ts
@@ -1231,7 +1233,7 @@
 1 src/main/runtime/rpc/server/serve-network-source-policy.ts
 1 src/main/runtime/rpc/transports/websocket/static-web-client-handler.ts
 1 src/main/runtime/rpc/transports/websocket/ws-transport.ts
-2 src/main/runtime/session-construction/agent-session/get-agent-session-execution-namespace.ts
+3 src/main/runtime/session-construction/agent-session/get-agent-session-execution-namespace.ts # provider extension readiness at launch
 3 src/main/runtime/session-lifecycle/projection/restored-pane-materialize.ts
 1 src/main/runtime/session-tabs/chat/structured-session-create-support.ts
 1 src/main/runtime/sidebar-inputs/sidebar-inputs-feed-domains.ts
@@ -1243,7 +1245,8 @@
 1 src/main/runtime/terminal/launch/mobile-terminal-chat-fork.ts
 2 src/main/runtime/terminal/launch/mobile-terminal-startup.ts
 1 src/main/runtime/terminal/launch/qoder-terminal-command-resolution.ts
-1 src/main/runtime/terminal/launch/runtime-agent-terminal-startup.ts
+1 src/main/runtime/terminal/launch/runtime-agent-launch-preparation.ts # provider extension args at terminal create (one-shot)
+4 src/main/runtime/terminal/launch/runtime-agent-terminal-startup.ts # provider extension readiness/args at terminal launch (one-shot)
 1 src/main/runtime/terminal/launch/terminal-create-team-allocation.ts
 1 src/main/runtime/terminal/launch/terminal-split-source-authority.ts
 7 src/main/runtime/terminal/launch/wsl-host-agent-terminal-launch.ts
@@ -1384,7 +1387,7 @@
 1 src/main/text-generation/failures/kimi-generation-failure.ts
 4 src/main/text-generation/failures/source-control-agent-failure.ts
 1 src/main/text-generation/models/commit-message-model-discovery-policy.ts
-4 src/main/text-generation/models/commit-message-model-discovery.ts
+6 src/main/text-generation/models/commit-message-model-discovery.ts # provider extension args/readiness for model discovery
 1 src/main/text-generation/policies/source-control-read-only-policy.ts
 1 src/main/text-generation/requests/jira-issue-summary-requests.ts
 1 src/main/tray/system-tray.ts
@@ -1558,3 +1561,11 @@
 13 src/shared/shell/command-resolution/node-cli-command-resolution.ts
 1 src/shared/shell/command-resolution/nvm-version-directories.ts
 1 src/shared/shell/launch/startup-command-staging.ts
+1 src/main/acp/launch/acp-launch-registry.ts # provider extension args at launch (one-shot)
+14 src/main/index.ts # provider extension readiness/handoff at startup (one-shot)
+5 src/main/ipc/accounts/openkodo-credentials.ts # provider extension refresh at sign-in/status
+1 src/main/native-chat/agent-launch/structured-agent-configured-args.ts # provider extension args for structured launches
+2 src/main/openkodo/handoff.ts # provider extension refresh after account handoff
+6 src/main/openkodo/harness-provider-extension.ts # own sync extension write/args helpers
+8 src/main/openkodo/login.ts # provider extension refresh at sign-in/status/logout
+2 src/main/pi/rpc-runtime-metadata.ts # provider extension readiness before Pi listing

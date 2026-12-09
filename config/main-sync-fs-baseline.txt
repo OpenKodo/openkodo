@@ -292,6 +292,7 @@
 2 src/main/opencode/status-hooks/opencode-overlay-manifest.ts
 1 src/main/opencode/status-hooks/opencode-plugin-config-writer.ts
 1 src/main/opencode/text-tasks/wsl/opencode-wsl-text-task.ts
+9 src/main/openkodo/harness-provider-extension.ts # one-shot provider extension write at startup/sign-in; content check makes repeat calls no-ops
 3 src/main/openkodo-profiles/catalog/other-profile-workspace-catalog.ts
 3 src/main/openkodo-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
 1 src/main/openkodo-profiles/cloud-auth/profile-cloud-index.ts

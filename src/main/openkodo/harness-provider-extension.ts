@@ -89,6 +89,12 @@ export function openKodoProviderLaunchArgs(agent: string): string[] {
   return existsSync(path) ? ['--extension', path] : []
 }
 
+/** Session launches await the file before reading its flag. */
+export async function ensureOpenKodoProviderExtensionArgs(agent: string): Promise<string[]> {
+  await ensureOpenKodoProviderExtensionReady()
+  return openKodoProviderLaunchArgs(agent)
+}
+
 /** Appended to a terminal launch's argument text; remote hosts cannot read this machine's file. */
 export function withOpenKodoProviderAgentArgs(
   agent: string,
