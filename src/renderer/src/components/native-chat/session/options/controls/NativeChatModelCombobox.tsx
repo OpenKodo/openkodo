@@ -19,6 +19,7 @@ import { sayNativeChatSessionOptionTranslated as say } from './native-chat-sessi
 import { NativeChatSessionOptionChoiceBody } from './NativeChatSessionOptionChoiceBody'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
 import { AgentPickerLegacyModelsToggle } from '../../../../agent/AgentPickerLegacyModelsToggle'
+import { OpenKodoModelBadge } from '../../../../agent/OpenKodoModelBadge'
 import { useLegacyModelsExpanded } from '../../../../agent/use-legacy-models-expanded'
 import { NativeChatModelNeedsCliUpdateRow } from './NativeChatModelNeedsCliUpdateRow'
 
@@ -92,6 +93,7 @@ export function NativeChatModelCombobox({
           label={label}
           description={nativeChatModelDescription(choice.value, choice.description, t)}
         />
+        <OpenKodoModelBadge modelId={choice.value} />
         {/* Reserve the check slot so selecting a model cannot rewrap its label. */}
         <span className="ml-auto flex size-3.5 shrink-0 items-center justify-center">
           {current ? <Check className="size-3.5 text-muted-foreground" /> : null}
