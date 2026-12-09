@@ -14,6 +14,8 @@ export type OpenKodoLoginState =
 
 export type OpenKodoUsage = {
   email?: string
+  plan?: string
+  plan_code?: string
   cost_5h_micros: number
   cost_7d_micros: number
   credits_remaining_micros: number

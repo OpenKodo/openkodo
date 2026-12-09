@@ -7080,6 +7080,16 @@
           "browseFolder": "Buscar carpeta…",
           "cloneFromUrl": "Clonar desde URL…",
           "createNewProject": "Crear proyecto nuevo…"
+        },
+        "SidebarAuthButton": {
+          "signOutTitle": "¿Cerrar sesión en tu cuenta de OpenKodo?",
+          "signOutDescription": "Esto elimina la clave de la cuenta guardada en este dispositivo y borra el proveedor de OpenCode. Tus proyectos y worktrees locales no se modifican.",
+          "signedIn": "Sesión iniciada",
+          "timedOut": "El inicio de sesión expiró. Inténtalo de nuevo.",
+          "loginWithOpenKodo": "Iniciar sesión con OpenKodo",
+          "plan": "Plan {{plan}}",
+          "usageUnavailable": "El uso no está disponible ahora.",
+          "account": "Cuenta"
         }
       },
       "shared": {
@@ -13082,6 +13092,12 @@
           "shownPluginCount_other": "{{count}} complementos coincidentes mostrados, incluido este",
           "samePublisher": "Más elementos incluidos como {{value0}}",
           "shownPluginCount_many": "{{count}} complementos coincidentes mostrados, incluido este"
+        },
+        "OpenKodo": {
+          "account": "Cuenta",
+          "quota5h": "Ventana de 5 horas",
+          "quotaWeek": "Semanal",
+          "quotaMonth": "Mensual"
         }
       },
       "right": {

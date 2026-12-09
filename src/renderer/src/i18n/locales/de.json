@@ -7543,6 +7543,16 @@
           "browseFolder": "Ordner durchsuchen…",
           "cloneFromUrl": "Von URL klonen…",
           "createNewProject": "Neues Projekt erstellen…"
+        },
+        "SidebarAuthButton": {
+          "signOutTitle": "Von deinem OpenKodo-Konto abmelden?",
+          "signOutDescription": "Dadurch wird der auf diesem Gerät gespeicherte Kontoschlüssel entfernt und der OpenCode-Anbieter gelöscht. Deine lokalen Projekte und Worktrees bleiben unberührt.",
+          "signedIn": "Angemeldet",
+          "timedOut": "Anmeldung abgelaufen. Versuche es erneut.",
+          "loginWithOpenKodo": "Mit OpenKodo anmelden",
+          "plan": "{{plan}}-Tarif",
+          "usageUnavailable": "Nutzung ist derzeit nicht verfügbar.",
+          "account": "Konto"
         }
       },
       "shared": {
@@ -13523,6 +13533,12 @@
           "shownPluginCount_one": "{{count}} passendes Plugin angezeigt, einschließlich dieses Plugins",
           "shownPluginCount_other": "{{count}} passende Plugins angezeigt, einschließlich dieses Plugins",
           "samePublisher": "Weitere unter {{value0}} aufgeführte Plugins"
+        },
+        "OpenKodo": {
+          "account": "Konto",
+          "quota5h": "5-Stunden-Fenster",
+          "quotaWeek": "Wöchentlich",
+          "quotaMonth": "Monatlich"
         }
       },
       "right": {

@@ -8632,6 +8632,16 @@
           "browseFolder": "Klasör seç…",
           "cloneFromUrl": "URL'den klonla…",
           "createNewProject": "Yeni proje oluştur…"
+        },
+        "SidebarAuthButton": {
+          "signOutTitle": "OpenKodo hesabınızdan çıkış yapılsın mı?",
+          "signOutDescription": "Bu cihazda kayıtlı hesap anahtarını kaldırır ve OpenCode sağlayıcısını temizler. Yerel projeleriniz ve worktree'leriniz etkilenmez.",
+          "signedIn": "Giriş yapıldı",
+          "timedOut": "Oturum açma zaman aşımına uğradı. Tekrar deneyin.",
+          "loginWithOpenKodo": "OpenKodo ile giriş yap",
+          "plan": "{{plan}} planı",
+          "usageUnavailable": "Kullanım şu anda kullanılamıyor.",
+          "account": "Hesap"
         }
       },
       "shared": {
@@ -14809,6 +14819,12 @@
             "resetAt": "sıfırlama saati, ör. 20:50",
             "optional": "içindeki yer tutuculardan biri boşsa bu bölüm gösterilmez"
           }
+        },
+        "OpenKodo": {
+          "account": "Hesap",
+          "quota5h": "5 saatlik pencere",
+          "quotaWeek": "Haftalık",
+          "quotaMonth": "Aylık"
         }
       },
       "right": {

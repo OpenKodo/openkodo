@@ -7361,6 +7361,16 @@
           "browseFolder": "フォルダーを参照…",
           "cloneFromUrl": "URL からクローン…",
           "createNewProject": "新規プロジェクトを作成…"
+        },
+        "SidebarAuthButton": {
+          "signOutTitle": "OpenKodo アカウントからサインアウトしますか？",
+          "signOutDescription": "このデバイスに保存されたアカウントキーを削除し、OpenCode のプロバイダーを消去します。ローカルのプロジェクトとワークツリーは変更されません。",
+          "signedIn": "サインインしました",
+          "timedOut": "サインインがタイムアウトしました。もう一度お試しください。",
+          "loginWithOpenKodo": "OpenKodo でログイン",
+          "plan": "{{plan}} プラン",
+          "usageUnavailable": "現在、使用量を取得できません。",
+          "account": "アカウント"
         }
       },
       "shared": {
@@ -13488,6 +13498,12 @@
           "shownPluginCount_one": "これを含む {{count}} 件の一致するプラグインを表示",
           "shownPluginCount_other": "これを含む {{count}} 件の一致するプラグインを表示",
           "samePublisher": "{{value0}} として掲載された他のプラグイン"
+        },
+        "OpenKodo": {
+          "account": "アカウント",
+          "quota5h": "5 時間枠",
+          "quotaWeek": "週次",
+          "quotaMonth": "月次"
         }
       },
       "right": {

@@ -7810,7 +7810,17 @@
           "showLess": "收起",
           "showMore_other": "再显示 {{count}} 行"
         },
-        "projectOrderSaveFailed": "无法保存完整的项目顺序"
+        "projectOrderSaveFailed": "无法保存完整的项目顺序",
+        "SidebarAuthButton": {
+          "signOutTitle": "退出 OpenKodo 账号？",
+          "signOutDescription": "这会删除本机保存的账号密钥，并清除 OpenCode 提供商配置。本地项目和工作树不受影响。",
+          "signedIn": "已登录",
+          "timedOut": "登录超时，请重试。",
+          "loginWithOpenKodo": "使用 OpenKodo 登录",
+          "plan": "{{plan}} 套餐",
+          "usageUnavailable": "暂时无法获取用量。",
+          "account": "账号"
+        }
       },
       "shared": {
         "useDaemonActions": {
@@ -13981,6 +13991,12 @@
           "cancel": "取消",
           "confirm": "移除",
           "unknownHost": "未知主机"
+        },
+        "OpenKodo": {
+          "account": "账号",
+          "quota5h": "5小时额度",
+          "quotaWeek": "周额度",
+          "quotaMonth": "月额度"
         }
       },
       "right": {

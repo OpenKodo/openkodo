@@ -8794,6 +8794,16 @@
           "browseFolder": "Browse folder…",
           "cloneFromUrl": "Clone from URL…",
           "createNewProject": "Create new project…"
+        },
+        "SidebarAuthButton": {
+          "signOutTitle": "Sign out of your OpenKodo account?",
+          "signOutDescription": "This removes the account key saved on this device and clears the OpenCode provider. Your local projects and worktrees stay untouched.",
+          "signedIn": "Signed in",
+          "timedOut": "Sign-in timed out. Try again.",
+          "usageUnavailable": "Usage is unavailable right now.",
+          "account": "Account",
+          "plan": "{{plan}} plan",
+          "loginWithOpenKodo": "Login with OpenKodo"
         }
       },
       "shared": {
@@ -14980,9 +14990,6 @@
         },
         "OpenKodo": {
           "account": "Account",
-          "last5h": "Last 5 hours",
-          "last7d": "Last 7 days",
-          "thisMonth": "This month",
           "writtenTo": "OpenCode provider written to",
           "refresh": "Refresh",
           "disconnect": "Disconnect",
@@ -14996,7 +15003,10 @@
           "description": "Your OpenKodo subscription, connected to this app.",
           "finishInBrowser": "Finish signing in in your browser. This window updates on its own.",
           "connectBrowser": "Continue in browser",
-          "useCode": "Use a device code"
+          "useCode": "Use a device code",
+          "quota5h": "5 hour window",
+          "quotaWeek": "Weekly",
+          "quotaMonth": "Monthly"
         }
       },
       "right": {

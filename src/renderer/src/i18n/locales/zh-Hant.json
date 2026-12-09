@@ -7374,6 +7374,16 @@
           "browseFolder": "瀏覽資料夾…",
           "cloneFromUrl": "從 URL 複製…",
           "createNewProject": "建立新專案…"
+        },
+        "SidebarAuthButton": {
+          "signOutTitle": "登出 OpenKodo 帳號？",
+          "signOutDescription": "這會刪除本機儲存的帳號金鑰，並清除 OpenCode 供應商設定。本機專案與工作樹不受影響。",
+          "signedIn": "已登入",
+          "timedOut": "登入逾時，請重試。",
+          "loginWithOpenKodo": "使用 OpenKodo 登入",
+          "plan": "{{plan}} 方案",
+          "usageUnavailable": "暫時無法取得用量。",
+          "account": "帳號"
         }
       },
       "shared": {
@@ -13353,6 +13363,12 @@
           "shownPluginCount_one": "顯示 {{count}} 個符合的外掛，包括此外掛",
           "shownPluginCount_other": "顯示 {{count}} 個符合的外掛，包括此外掛",
           "samePublisher": "更多列為 {{value0}} 的外掛"
+        },
+        "OpenKodo": {
+          "account": "帳號",
+          "quota5h": "5 小時額度",
+          "quotaWeek": "週額度",
+          "quotaMonth": "月額度"
         }
       },
       "right": {
