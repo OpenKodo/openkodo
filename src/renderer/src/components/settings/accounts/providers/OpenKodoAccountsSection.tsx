@@ -4,6 +4,7 @@ import { Button } from '../../../ui/button'
 import { OpenKodoUsageMeters } from '../../../openkodo-accounts/OpenKodoUsageMeters'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import {
+  refreshOpenKodoProvider,
   refreshOpenKodoProviderAccount,
   signInOpenKodoProvider,
   signOutOpenKodoProvider,
@@ -49,7 +50,7 @@ export function OpenKodoAccountsSection(): React.JSX.Element {
             </p>
           ) : null}
           <div className="flex gap-2 pt-1">
-            <Button variant="ghost" size="sm" onClick={() => void refreshOpenKodoProviderAccount()}>
+            <Button variant="ghost" size="sm" onClick={() => void refreshOpenKodoProvider()}>
               {t('auto.components.settings.OpenKodo.refresh', 'Refresh')}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => void signOutOpenKodoProvider()}>

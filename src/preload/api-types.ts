@@ -185,6 +185,12 @@ export type PreloadApi = {
     loginState: () => Promise<OpenKodoLoginState>
     logout: () => Promise<void>
     usage: () => Promise<OpenKodoUsage | null>
+    refreshProvider: () => Promise<{
+      ok: boolean
+      path: string
+      models: number
+      error?: string
+    }>
   }
   minimaxCredentials: MinimaxCredentialsApi
   zcodePlanCredentials: ZcodePlanCredentialsApi

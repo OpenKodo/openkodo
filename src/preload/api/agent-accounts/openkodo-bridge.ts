@@ -7,5 +7,6 @@ export const openkodoApi = {
   loginBrowser: () => ipcRenderer.invoke('openkodo:loginBrowser'),
   loginState: () => ipcRenderer.invoke('openkodo:loginState'),
   logout: () => ipcRenderer.invoke('openkodo:logout'),
-  usage: () => ipcRenderer.invoke('openkodo:usage')
+  usage: () => ipcRenderer.invoke('openkodo:usage'),
+  refreshProvider: () => ipcRenderer.invoke('openkodo:refreshProvider')
 } satisfies PreloadApi['openkodo']
