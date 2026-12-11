@@ -64,9 +64,15 @@ export function NativeChatModelCombobox({
   // Membership ignores the selection, so picking a model never moves rows in the open list.
   const folded = (choice: SessionOptionSelectChoice) => !searching && Boolean(choice.legacy)
   // The current value stays listed even while a pending pick still carries its hidden flag.
-  const listed = choices.filter(
-    (choice) => searching || !choice.hidden || choice.value === currentValue
-  )
+  const listed = choices
+    .filter((choice) => searching || !choice.hidden || choice.value === currentValue)
+    .sort((a, b) => {
+      if (a.value.startsWith('openkodo/') && !b.value.startsWith('openkodo/')) {
+        return -1
+      }
+      return a.value.localeCompare(b.value)
+    })
+
   const legacyChoices = listed.filter(folded)
   // A model the CLI already lists is pickable, whatever the list says it needs.
   const needsUpdate = cliUpdate
@@ -75,6 +81,7 @@ export function NativeChatModelCombobox({
   const renderChoice = (choice: SessionOptionSelectChoice) => {
     const label = nativeChatSessionChoiceLabel(choice, say)
     const current = choice.value === currentValue
+
     return (
       <CommandItem
         key={choice.value}
@@ -93,11 +100,10 @@ export function NativeChatModelCombobox({
           label={label}
           description={nativeChatModelDescription(choice.value, choice.description, t)}
         />
-        <OpenKodoModelBadge modelId={choice.value} />
-        {/* Reserve the check slot so selecting a model cannot rewrap its label. */}
         <span className="ml-auto flex size-3.5 shrink-0 items-center justify-center">
           {current ? <Check className="size-3.5 text-muted-foreground" /> : null}
         </span>
+        <OpenKodoModelBadge modelId={choice.value} />
       </CommandItem>
     )
   }
