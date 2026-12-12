@@ -17,7 +17,7 @@ import {
   openKodoModelsFromPresets
 } from './model-catalog'
 
-const BASE = (process.env.OPENKODO_API ?? 'https://openkodo.dev').replace(/\/$/, '')
+const BASE = (process.env.OPENKODO_API ?? 'https://openkodo.ai').replace(/\/$/, '')
 
 export type OpenKodoLoginState =
   | { status: 'idle' }

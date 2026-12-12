@@ -12,7 +12,7 @@ type Store = typeof ProviderSignIn
 
 const BROWSER: OpenKodoLoginState = {
   status: 'browser',
-  verificationUri: 'https://openkodo.dev/activate?redirect=openkodo%3A%2F%2Fconnect'
+  verificationUri: 'https://openkodo.ai/activate?redirect=openkodo%3A%2F%2Fconnect'
 }
 const CONNECTED: OpenKodoLoginState = {
   status: 'connected',
