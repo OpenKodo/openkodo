@@ -445,5 +445,9 @@
   {
     "filePath": "src/shared/bots/bot-item-ask-advice.ts",
     "reason": "Agent mail for item asks."
+  },
+  {
+    "filePath": "src/renderer/src/components/agent/OpenKodoModelBadge.tsx",
+    "reason": "Product name 'OpenKodo' marking subscription models; a brand, not translatable copy."
   }
 ]

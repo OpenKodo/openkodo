@@ -50,6 +50,7 @@ import {
   piBotToolsConfig
 } from '../../../bots/bot-tools-pi'
 import { writePiExtensionFile } from './pi-extension-file'
+import { ensureOpenKodoProviderExtensionArgs } from '../../../openkodo/harness-provider-extension'
 
 export type PiRpcResolvedLaunch = PiRpcLaunchOptions & {
   previous: AgentSessionProviderHandleLink | null
@@ -159,6 +160,7 @@ export function piRpcLaunchPart(
       refreshEnvironmentAfterMiss: basis.refreshAfterMissingProgram,
       resolveWorkingDirectory: () => cwd
     })
+    const providerArgs = await ensureOpenKodoProviderExtensionArgs('pi')
     const previous = agentSessionProviderHandleChainHead(record.providerHandleChain)
     let sessionFile: string | undefined
     let forkFile: string | undefined
@@ -233,7 +235,7 @@ export function piRpcLaunchPart(
     return {
       launch: {
         command,
-        prefixArgs,
+        prefixArgs: [...prefixArgs, ...providerArgs],
         fullAccess: deps.resolveFullAccess?.() ?? true,
         previous,
         ...(sessionFile || forkFile

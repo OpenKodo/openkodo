@@ -1,7 +1,21 @@
 import { shell } from 'electron'
 import { clearOpenKodoKey, hasOpenKodoKey, readOpenKodoKey, saveOpenKodoKey } from './credentials'
-import { configureOpenCodeForOpenKodo, removeOpenKodoFromOpenCode } from './opencode-config'
+import {
+  configureOpenCodeForOpenKodo,
+  openCodeConfigPath,
+  removeOpenKodoFromOpenCode
+} from './opencode-config'
 import { OPENKODO_CONNECT_URL } from './handoff-url'
+import {
+  ensureOpenKodoProviderExtensionReady,
+  installOpenKodoProviderExtension,
+  removeOpenKodoProviderExtension
+} from './harness-provider-extension'
+import {
+  invalidateOpenKodoModelCatalog,
+  openKodoModelCatalog,
+  openKodoModelsFromPresets
+} from './model-catalog'
 
 const BASE = (process.env.OPENKODO_API ?? 'https://openkodo.ai').replace(/\/$/, '')
 
@@ -50,7 +64,14 @@ async function applySignIn(body: SignInBody): Promise<OpenKodoLoginState> {
     return { status: 'error', message: 'Sign-in did not return a key.' }
   }
   await saveOpenKodoKey(body.api_key)
-  const configured = await configureOpenCodeForOpenKodo(body.api_key, body.models ?? [])
+  invalidateOpenKodoModelCatalog()
+  // The plan's own list decides what OpenCode may select; the sign-in rows stand in when the
+  // catalog cannot be read.
+  const presets = openKodoModelsFromPresets(body.models ?? [])
+  const models = await openKodoModelCatalog(body.api_key).catch(() => presets)
+  const selectable = models.length > 0 ? models : presets
+  installOpenKodoProviderExtension(body.api_key, selectable)
+  const configured = await configureOpenCodeForOpenKodo(body.api_key, selectable)
   return {
     status: 'connected',
     email: body.user?.email ?? '',
@@ -171,14 +192,50 @@ export async function getOpenKodoStatus(): Promise<{
   connected: boolean
   login: OpenKodoLoginState
 }> {
-  return { connected: await hasOpenKodoKey(), login: state }
+  const connected = await hasOpenKodoKey()
+  if (connected) {
+    ensureOpenKodoProviderExtension()
+  }
+  return { connected, login: state }
+}
+
+/** A key stored by an earlier run still needs its provider extension present for this launch. */
+export function ensureOpenKodoProviderExtension(): void {
+  void ensureOpenKodoProviderExtensionReady()
 }
 
 export async function logoutOpenKodo(): Promise<void> {
   stopPolling()
   state = { status: 'idle' }
+  invalidateOpenKodoModelCatalog()
   await removeOpenKodoFromOpenCode()
+  removeOpenKodoProviderExtension()
   await clearOpenKodoKey()
+}
+
+/**
+ * Re-reads the plan's catalog and rewrites the OpenCode provider, e.g. after a plan change.
+ * A failed read keeps the last written provider rather than emptying the model list.
+ */
+export async function refreshOpenKodoProviderConfig(): Promise<{
+  ok: boolean
+  path: string
+  models: number
+  error?: string
+}> {
+  const key = await readOpenKodoKey()
+  const path = openCodeConfigPath()
+  if (!key) {
+    return { ok: false, path, models: 0, error: 'Not signed in.' }
+  }
+  invalidateOpenKodoModelCatalog()
+  const models = await openKodoModelCatalog(key, { fresh: true }).catch(() => [])
+  if (models.length === 0) {
+    return { ok: false, path, models: 0, error: 'The model list is unavailable right now.' }
+  }
+  installOpenKodoProviderExtension(key, models)
+  const configured = await configureOpenCodeForOpenKodo(key, models)
+  return { ...configured, models: models.length }
 }
 
 export async function getOpenKodoUsage(): Promise<OpenKodoUsage | null> {
@@ -194,29 +251,4 @@ export async function getOpenKodoUsage(): Promise<OpenKodoUsage | null> {
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: usage payload is produced by our API
   return (await res.json()) as OpenKodoUsage
-}
-
-// The OpenCode launch reads this at start: an inline config keeps the key out
-// of the user's own opencode.json while pointing every model at OpenKodo.
-export async function openKodoOpenCodeConfig(): Promise<string | null> {
-  const key = await readOpenKodoKey()
-  if (!key) {
-    return null
-  }
-  return JSON.stringify({
-    $schema: 'https://opencode.ai/config.json',
-    provider: {
-      openkodo: {
-        npm: '@ai-sdk/openai-compatible',
-        name: 'OpenKodo',
-        options: { baseURL: 'https://api.openkodo.dev/v1', apiKey: key },
-        models: {
-          'deepseek-v4-pro-0813': { name: 'DeepSeek V4 Pro 0813' },
-          'deepseek-v4.1-flash-1017': { name: 'DeepSeek V4.1 Flash 1017' },
-          'deepseek-v4.1-flash-economy': { name: 'DeepSeek V4.1 Flash Eco' }
-        }
-      }
-    },
-    model: 'openkodo/deepseek-v4-pro-0813'
-  })
 }

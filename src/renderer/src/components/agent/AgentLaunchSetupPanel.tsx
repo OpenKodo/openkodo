@@ -1,5 +1,4 @@
 import { useRef, useState, type ReactNode, type Ref } from 'react'
-import { Check } from 'lucide-react'
 import { AgentLaunchTextModelDefault } from './AgentLaunchTextModelDefault'
 import { agentLaunchSetupModelRows } from './agent-launch-setup-option-rows'
 import { agentLaunchSetupState } from './agent-launch-setup-state'
@@ -21,8 +20,7 @@ import {
   CommandInput,
   CommandList,
   CommandEmpty,
-  CommandGroup,
-  CommandItem
+  CommandGroup
 } from '@/components/ui/command'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -30,6 +28,7 @@ import { isScreenSubmitShortcut } from '@/lib/keyboard/screen-submit-shortcut'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { NativeChatSessionOptionRows } from '../native-chat/session/options/controls/NativeChatSessionOptionRows'
 import { AgentLaunchSetupFooter, type AgentLaunchSetupFooterHandle } from './AgentLaunchSetupFooter'
+import { AgentLaunchModelRow } from './AgentLaunchModelRow'
 import { AgentLaunchSetupPermission } from './AgentLaunchSetupPermission'
 import {
   acceptAgentPickerArguments,
@@ -85,8 +84,8 @@ export function AgentLaunchSetupPanel({
   search,
   children
 }: AgentLaunchSetupPanelProps) {
-  const t = useTranslate()
-  const footer = useRef<AgentLaunchSetupFooterHandle>(null)
+  const t = useTranslate(),
+    footer = useRef<AgentLaunchSetupFooterHandle>(null)
   // Why: cmdk runs a row's onSelect for both Enter and a click; only Enter also closes.
   const enterPick = useRef(false)
   const takeEnterPick = () => {
@@ -112,8 +111,8 @@ export function AgentLaunchSetupPanel({
   const state = agentLaunchSetupState(entry, draft, disabled)
   const { models, currentModel, hasModels, catalogPending, catalogMessage, modelInArguments } =
     state
-  const { ownerKey } = entry
-  const installed = entry.surfaces.length > 0
+  const { ownerKey } = entry,
+    installed = entry.surfaces.length > 0
   const searching = Boolean(search && modelQuery.trim())
   const results = searching && search ? searchAgentPickerModels(search.entries, modelQuery) : []
   // A query naming an agent lists that agent first; picking it keeps the form's own setup.
@@ -165,20 +164,13 @@ export function AgentLaunchSetupPanel({
   const renderModelRow = (model: (typeof modelRows.rows)[number]) => {
     const current = model.unlisted || (currentModel === model.id && !modelInArguments)
     return (
-      <CommandItem
+      <AgentLaunchModelRow
         key={model.id}
-        value={model.id}
-        keywords={[model.label]}
-        selection="palette"
+        model={model}
+        current={current}
         disabled={state.modelDisabled}
-        data-current={current}
         onSelect={() => model.unlisted || pickModel({ kind: 'choice', patch: { model: model.id } })}
-      >
-        <span className="min-w-0 flex-1 truncate">{model.label}</span>
-        <span className="flex size-3.5 shrink-0 items-center justify-center">
-          {current ? <Check className="size-3.5 text-muted-foreground" /> : null}
-        </span>
-      </CommandItem>
+      />
     )
   }
   const focusSearch = () =>

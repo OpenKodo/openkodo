@@ -42,6 +42,7 @@ export async function agentModelCatalogInputStamp(input: {
   cwd: string
   env: NodeJS.ProcessEnv
   configFiles?: readonly string[]
+  extra?: unknown
 }): Promise<string> {
   const pathEnv = input.env.PATH ?? input.env.Path ?? ''
   let executable = resolve(input.cwd, input.command)
@@ -65,6 +66,7 @@ export async function agentModelCatalogInputStamp(input: {
   return JSON.stringify([
     await fileStamp(executable),
     script ? await fileStamp(script) : null,
-    await Promise.all((input.configFiles ?? []).map((file) => fileStamp(file, true)))
+    await Promise.all((input.configFiles ?? []).map((file) => fileStamp(file, true))),
+    input.extra ?? null
   ])
 }
