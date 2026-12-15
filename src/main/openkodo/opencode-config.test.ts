@@ -31,7 +31,7 @@ describe('OpenCode provider config', () => {
     expect(config.theme).toBe('dark')
     expect(config.model).toBe('anthropic/claude')
     expect(config.provider.openkodo.options.apiKey).toBe('ok_live_test')
-    expect(config.provider.openkodo.options.baseURL).toBe('https://api.openkodo.dev/v1')
+    expect(config.provider.openkodo.options.baseURL).toBe('https://api.openkodo.ai/v1')
     expect(Object.keys(config.provider.openkodo.models)).toEqual([
       'deepseek-v4.1-flash-1017',
       'deepseek-v4-pro-0813'

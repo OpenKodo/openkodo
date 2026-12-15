@@ -13,8 +13,8 @@ import {
 export { openKodoModelsFromPresets } from './model-catalog-rows'
 export type { OpenKodoCatalogModel } from './model-catalog-rows'
 
-export const OPENKODO_API_BASE = 'https://api.openkodo.dev/v1'
-const PUBLIC_MODELS_URL = 'https://api.openkodo.dev/api/public/models'
+export const OPENKODO_API_BASE = 'https://api.openkodo.ai/v1'
+const PUBLIC_MODELS_URL = 'https://api.openkodo.ai/api/public/models'
 const CATALOG_TTL_MS = 5 * 60_000
 const FETCH_TIMEOUT_MS = 15_000
 
