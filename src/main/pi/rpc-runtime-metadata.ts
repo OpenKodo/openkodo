@@ -6,16 +6,14 @@ import type { StructuredAgentRuntimeMetadata } from '../runtime/agent-session/in
 import { PI_RPC_AGENT } from './rpc-agent-definition'
 import { PI_RPC_MINIMUM_VERSIONS, resolvePiRpcCommand } from './rpc/launch/rpc-launch-resolution'
 import { createPiModelCatalogProbe } from './rpc/options/rpc-model-catalog-probe'
+import { ensureOpenKodoProviderExtensionReady } from '../openkodo/harness-provider-extension'
 import { PI_SESSION_HISTORY } from './transcripts/pi-session-history'
 import { PI_TRANSCRIPT_IMPORT } from './transcripts/pi-transcript-import'
 
 export const PI_RPC_RUNTIME_METADATA: StructuredAgentRuntimeMetadata = {
   definition: PI_RPC_AGENT,
-  modelCatalog: (context) => ({
-    kind: 'probe',
-    // `get_available_models` marks no model as the one Pi runs by default.
-    listingNamesConfiguredModel: false,
-    probe: createPiModelCatalogProbe({
+  modelCatalog: (context) => {
+    const probe = createPiModelCatalogProbe({
       resolveEnvironment: () => context.environment.resolveAgentEnvironment('pi'),
       resolveSavedEnvironment: () => context.environment.resolveAgentEnvironment('pi', true),
       refreshEnvironmentAfterMiss: context.environment.refreshAfterMissingProgram,
@@ -23,7 +21,16 @@ export const PI_RPC_RUNTIME_METADATA: StructuredAgentRuntimeMetadata = {
         ? { resolveCommandSettings: context.deps.resolveAgentCommandSettings }
         : {})
     })
-  }),
+    return {
+      kind: 'probe',
+      // `get_available_models` marks no model as the one Pi runs by default.
+      listingNamesConfiguredModel: false,
+      probe: async (...args: Parameters<typeof probe>) => {
+        await ensureOpenKodoProviderExtensionReady()
+        return probe(...args)
+      }
+    }
+  },
   transcriptImport: PI_TRANSCRIPT_IMPORT,
   sessionHistory: PI_SESSION_HISTORY,
   supportsLocation: supportsSupervisedProviderChildLocation,

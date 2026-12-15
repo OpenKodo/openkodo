@@ -23,6 +23,7 @@ import { runAgentModelCatalogSession } from '../../../native-chat/agent-model-ca
 import { AgentModelCatalogUnavailableError } from '../../../native-chat/agent-model-catalog/agent-model-catalog-unavailable'
 import type { ProviderProcessLaunch } from '../../../provider-process/provider-process-launch'
 import { buildPiRpcLaunch, piRpcSessionlessEnvironment } from '../launch/rpc-launch'
+import { openKodoProviderLaunchArgs } from '../../../openkodo/harness-provider-extension'
 import { checkPiRpcVersion, resolvePiRpcInvocation } from '../launch/rpc-launch-resolution'
 import { piModelOptionId, readPiRpcModelOptions, type PiRpcRequester } from './rpc-model-options'
 import { piRpcModelSchema } from './rpc-model-schema'
@@ -106,12 +107,14 @@ export function createPiModelCatalogProbe(deps: PiModelCatalogProbeDeps): AgentM
         if (release.status === 'tooOld') {
           throw new Error(`pi at ${command} does not run structured chats`)
         }
+        const providerArgs = openKodoProviderLaunchArgs('pi')
         const launch = buildPiRpcLaunch({
           command,
           prefixArgs,
           cwd,
           ...piRpcSessionlessEnvironment(env),
-          fullAccess: true
+          fullAccess: true,
+          ...(providerArgs.length > 0 ? { extraArgs: providerArgs } : {})
         })
         const success = await runAgentModelCatalogSession(
           () =>

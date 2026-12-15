@@ -21,6 +21,7 @@ import { isCodexAppServerUnsupportedError } from '../../app-server/codex-app-ser
 import { readCodexTurnId } from '../../app-server/codex-structured-thread-facts'
 import { codexRunningOrOpeningTurn, codexStopTarget } from './codex-structured-turn-open-wait'
 import { codexDispatchRejection } from './codex-structured-turn-end-settlement'
+import { isOpenKodoCodexModelId, openKodoCodexBackendModel } from '../../../openkodo/codex-provider'
 
 /** false means correlation capacity refused the send before writing; null turnId means an unnamed answer. */
 export async function startCodexTurn(
@@ -96,7 +97,11 @@ export async function startCodexTurn(
         input.turnOptions ?? Object.fromEntries(host.options)
       )
     }
-    const { interactionMode, ...nativeOptions } = requested
+    const { interactionMode, ...compiledOptions } = requested
+    const nativeOptions =
+      compiledOptions.model && isOpenKodoCodexModelId(compiledOptions.model)
+        ? { ...compiledOptions, model: openKodoCodexBackendModel(compiledOptions.model) }
+        : compiledOptions
     const collaborationMode = {
       mode: interactionMode,
       settings: {

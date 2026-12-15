@@ -3,6 +3,7 @@ import { GROK_ACP_DIALECT } from '../acp-dialects/grok-dialect'
 import { OMP_ACP_DIALECT } from '../acp-dialects/omp-dialect'
 import { OPENCODE_ACP_DIALECT } from '../acp-dialects/opencode-dialect'
 import { directoryAccountBinding } from './acp-account-binding'
+import { openKodoProviderLaunchArgs } from '../../openkodo/harness-provider-extension'
 import { openCodeAcpAccountBinding } from '../../opencode/accounts/opencode-structured-account-home'
 import { scrubOpenCodeAcpEnvironment } from '../../opencode/acp/opencode-acp-environment'
 import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
@@ -137,7 +138,8 @@ const OMP_LAUNCH_SPEC: AcpLaunchSpec = {
   args: ({ pluginDirs, model }) => [
     'acp',
     ...pluginDirs.flatMap((dir) => ['--plugin-dir', dir]),
-    ...(model ? ['--model', model] : [])
+    ...(model ? ['--model', model] : []),
+    ...openKodoProviderLaunchArgs('omp')
   ],
   // ACP takes listed provider/id values only; the CLI also resolves roles, fallbacks and :level.
   launchesWithModel: true,

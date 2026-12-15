@@ -1,4 +1,8 @@
 import { isMissingProviderExecutable } from '../../provider-process/provider-executable-missing'
+import {
+  openKodoProviderLaunchArgs,
+  ensureOpenKodoProviderExtensionReady
+} from '../../openkodo/harness-provider-extension'
 import { mergeCommandEnvironment } from '../../../shared/shell/launch/command-environment'
 import type { CommandTemplateBackslash } from '../../../shared/source-control/ai/generation/commit-message-prompt'
 import {
@@ -66,7 +70,15 @@ export async function discoverModelsLocal(
     return staticModelDiscoveryResult(spec)
   }
 
-  const planned = planModelDiscovery(spec, input.agentCommandOverride, input.backslash)
+  await ensureOpenKodoProviderExtensionReady()
+  const providerArgs = input.options.wslDistro ? [] : openKodoProviderLaunchArgs(spec.id)
+  const planned = planModelDiscovery(
+    spec,
+    input.agentCommandOverride,
+    input.backslash,
+    true,
+    providerArgs
+  )
   if (!planned.ok) {
     return { success: false, error: planned.error }
   }
@@ -80,7 +92,13 @@ export async function discoverModelsLocal(
     run: (strictMcp): ReturnType<typeof discoverModelsOnce> => {
       const rebuilt = strictMcp
         ? planned
-        : planModelDiscovery(spec, input.agentCommandOverride, input.backslash, strictMcp)
+        : planModelDiscovery(
+            spec,
+            input.agentCommandOverride,
+            input.backslash,
+            strictMcp,
+            providerArgs
+          )
       return rebuilt.ok
         ? discoverModelsOnce(input, spec, rebuilt.plan, env)
         : Promise.resolve({ result: { success: false as const, error: rebuilt.error } })

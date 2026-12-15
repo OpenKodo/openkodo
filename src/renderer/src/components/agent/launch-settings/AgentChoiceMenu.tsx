@@ -17,6 +17,7 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useLegacyModelsExpanded } from '../use-legacy-models-expanded'
+import { OpenKodoModelBadge } from '../OpenKodoModelBadge'
 
 const LEGACY_TOGGLE = '__legacy__'
 
@@ -78,6 +79,7 @@ export function AgentChoiceMenu({
         onSelect={() => onChange(choice.value)}
       >
         <span className="min-w-0 truncate py-0.5">{choice.label}</span>
+        <OpenKodoModelBadge modelId={choice.value} />
       </DropdownMenuRadioItem>
     )
     return (
@@ -128,6 +130,7 @@ export function AgentChoiceMenu({
   const selectItem = (choice: AgentChoice) => (
     <SelectItem key={choice.value} value={choice.value}>
       {choice.label}
+      <OpenKodoModelBadge modelId={choice.value} />
     </SelectItem>
   )
   return (

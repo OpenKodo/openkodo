@@ -302,6 +302,7 @@
 4 src/main/openkodo-profiles/project-transfer/profile-project-state-file.ts
 2 src/main/openkodo-profiles/storage/new-profile-state.ts
 5 src/main/openkodo-profiles/storage/profile-legacy-state-import.ts
+3 src/main/openkodo/harness-provider-extension.ts # one-shot provider extension write at startup/sign-in; content check makes repeat calls no-ops
 4 src/main/openkodod/account-launch/openkodod-host-account-launch-env-store.ts
 2 src/main/openkodod/account-launch/openkodod-wsl-host-claude-profile-refresh.ts
 1 src/main/openkodod/artifact-slots/openkodod-artifact-identity.ts

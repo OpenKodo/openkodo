@@ -7,6 +7,7 @@ import {
 } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { tokenizeStartupCommand } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { resolveLocalWindowsAgentStartupShell } from '../../../shared/shell/launch/windows-terminal-shell'
+import { openKodoProviderLaunchArgs } from '../../openkodo/harness-provider-extension'
 
 /** Match terminal argument grouping before filtering provider-owned flags. */
 export function structuredAgentConfiguredArgs(
@@ -33,5 +34,6 @@ export function structuredAgentConfiguredArgs(
   if (!parsed.ok) {
     throw new Error(`${agent} Arguments are invalid: ${parsed.error}`)
   }
-  return parsed.tokens
+  // OMP's ACP spec adds its own extension; Pi RPC takes the flag here.
+  return [...parsed.tokens, ...(agent === 'pi' ? openKodoProviderLaunchArgs('pi') : [])]
 }

@@ -313,6 +313,8 @@ module.exports = {
     '!examples{,/**/*}',
     // Exclude gitignored local screenshot evidence defensively so packaging cannot pick up stray captures.
     '!pr-evidence{,/**/*}',
+    // Local scratch inputs (reference clones, extracted Electron, tokens) are never application resources.
+    '!.tmp{,/**/*}',
     // Local build logs and rollback copies are never application resources.
     '!notes{,/**/*}',
     // Local tooling directories are not runtime inputs and may contain symlink loops.

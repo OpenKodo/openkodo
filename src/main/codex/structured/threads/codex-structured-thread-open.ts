@@ -13,6 +13,11 @@ import type { CodexAppServerConnection } from '../../app-server/codex-app-server
 import type { CodexStructuredPermissionPolicy } from '../../../../shared/agent-launch/permissions/codex-permission-policy'
 import { readCodexThreadId } from '../../app-server/codex-structured-thread-facts'
 import {
+  isOpenKodoCodexModelId,
+  openKodoCodexBackendModel,
+  OPENKODO_CODEX_PROVIDER_ID
+} from '../../../openkodo/codex-provider'
+import {
   readCodexSandboxPolicy,
   type CodexSandboxPolicy
 } from '../launch/codex-structured-sandbox-policy'
@@ -78,6 +83,7 @@ export async function openCodexThread(
     permissionPolicy?: CodexStructuredPermissionPolicy
     /** Avoid a duplicate base prompt caused by switching models on the first turn. */
     model?: string
+    modelProvider?: string
     threadConfig?: Record<string, unknown>
     commandEnv?: Record<string, string>
     developerInstructions?: string
@@ -87,6 +93,15 @@ export async function openCodexThread(
   signal?: AbortSignal
 ): Promise<CodexOpenedThread> {
   const resumeThreadId = launch.resumeThreadId
+  const requestedModel = launch.model
+  const threadModel =
+    requestedModel && isOpenKodoCodexModelId(requestedModel)
+      ? openKodoCodexBackendModel(requestedModel)
+      : requestedModel
+  const threadModelProvider =
+    requestedModel && isOpenKodoCodexModelId(requestedModel)
+      ? OPENKODO_CODEX_PROVIDER_ID
+      : launch.modelProvider
   const config = { ...launch.threadConfig, ...shellEnvironmentSetConfig(launch.commandEnv) }
   const threadSettings = {
     cwd: launch.cwd,
@@ -101,7 +116,8 @@ export async function openCodexThread(
         ...threadSettings,
         // Codex shows a server's form in Full Access only on a user thread.
         threadSource: 'user',
-        ...(launch.model ? { model: launch.model } : {}),
+        ...(threadModel ? { model: threadModel } : {}),
+        ...(threadModelProvider ? { modelProvider: threadModelProvider } : {}),
         // A resumed thread keeps the instructions it started with; Codex ignores new ones.
         ...(launch.developerInstructions
           ? { developerInstructions: launch.developerInstructions }

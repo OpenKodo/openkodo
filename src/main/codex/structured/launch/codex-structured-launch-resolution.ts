@@ -39,6 +39,14 @@ import { codexStructuredPermissionPolicy } from '../../../../shared/agent-launch
 import { codexArgsMcpServerNames, codexStructuredLaunchArgs } from './codex-structured-launch-args'
 import { codexReadOnlyThreadConfig } from '../prompts/codex-structured-read-only'
 import { codexOpenKodoHooksOffArgs } from './codex-structured-openkodo-hooks-off'
+import { readOpenKodoKey } from '../../../openkodo/credentials'
+import {
+  isOpenKodoCodexModelId,
+  openKodoCodexBackendModel,
+  openKodoCodexThreadConfig,
+  OPENKODO_CODEX_ENV_KEY,
+  OPENKODO_CODEX_PROVIDER_ID
+} from '../../../openkodo/codex-provider'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
 import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
@@ -154,7 +162,11 @@ export function codexStructuredLaunchPart(
     const head = agentSessionProviderHandleChainHead(record.providerHandleChain)
     const resumeThreadId = head?.handle.nativeId ?? null
     // Match the first turn's model to avoid duplicate prompt injection on a model switch.
-    const model = record.options?.model
+    const requestedModel = record.options?.model
+    const openKodoModel = isOpenKodoCodexModelId(requestedModel)
+    const openKodoKey = openKodoModel ? await readOpenKodoKey().catch(() => null) : null
+    const model =
+      openKodoModel && requestedModel ? openKodoCodexBackendModel(requestedModel) : requestedModel
     const visuals = await basis.visuals()
     const launchDirectory = await basis.launchDirectory()
     const selectedHome = await deps.prepareLaunchAccountHome?.(record, launchDirectory)
@@ -188,11 +200,14 @@ export function codexStructuredLaunchPart(
         ...codexArgsMcpServerNames(args)
       ]
     )
-    const threadConfig = basis.readOnly
+    const baseThreadConfig = basis.readOnly
       ? codexReadOnlyThreadConfig(basis.readOnly)
       : tools.servers.length > 0
         ? codexBotToolsThreadConfig(tools, await readCodexStdioToolNames(codexHome))
         : null
+    const threadConfig = openKodoModel
+      ? { ...baseThreadConfig, ...openKodoCodexThreadConfig() }
+      : baseThreadConfig
     // Codex saves a thread at its first turn; one that exchanged a turn lost its history, not nothing.
     // Turns written since this thread's creation fence ran on it, even before Codex echoed the send.
     const supersedeIfUnsaved =
@@ -220,6 +235,7 @@ export function codexStructuredLaunchPart(
           ? {}
           : { permissionPolicy: codexStructuredPermissionPolicy(basis.permissionMode ?? 'ask') }),
         ...(model ? { model } : {}),
+        ...(openKodoModel ? { modelProvider: OPENKODO_CODEX_PROVIDER_ID } : {}),
         ...(developerInstructions ? { developerInstructions } : {}),
         ...(visuals ? { visuals } : {}),
         // Refused even empty: a project linked later must then reach it as a list with paths.
@@ -237,7 +253,11 @@ export function codexStructuredLaunchPart(
       },
       env: withNativeChatVisualsEnv(
         withSessionMcpToolsEnv(
-          { ...environment, ...(accountHome.path ? { CODEX_HOME: accountHome.path } : {}) },
+          {
+            ...environment,
+            ...(accountHome.path ? { CODEX_HOME: accountHome.path } : {}),
+            ...(openKodoKey ? { [OPENKODO_CODEX_ENV_KEY]: openKodoKey } : {})
+          },
           tools
         ),
         visuals

@@ -26,6 +26,7 @@ import {
   resolveTuiAgentLaunchRawArgs,
   resolveTuiAgentLaunchEnv
 } from '../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
+import { withOpenKodoProviderAgentArgs } from '../../../openkodo/harness-provider-extension'
 
 export abstract class OpenKodoRuntimeWithGetAgentSessionExecutionNamespace extends OpenKodoRuntimeWithResolveWorktreeRemovalTarget {
   protected getAgentSessionExecutionNamespace(
@@ -176,10 +177,14 @@ export abstract class OpenKodoRuntimeWithGetAgentSessionExecutionNamespace exten
         providerSession: identity.providerSession,
         cmdOverrides: settings.agentCmdOverrides ?? {},
         ...(restored ?? {
-          agentArgs:
+          agentArgs: withOpenKodoProviderAgentArgs(
+            request.agent,
+            shell,
             request.agentArgs !== undefined
               ? request.agentArgs
               : resolveTuiAgentLaunchRawArgs(request.agent, settings, undefined, shell),
+            { remote: isRemote }
+          ),
           agentEnv: resolveTuiAgentLaunchEnv(request.agent, settings)
         }),
         ompResumeFilePath: restored?.ompResumeFilePath ?? request.ompResumeFilePath,

@@ -5,6 +5,7 @@ import { CommandItem } from '@/components/ui/command'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { AgentDefaultContextMenu } from './agent-combobox-items'
 import { entrySetupLabel } from './launch-menu/agent-menu-row-presentation'
+import { OpenKodoModelBadge } from './OpenKodoModelBadge'
 import type { AgentPickerSetup } from '../../../../shared/agent-launch/picker/agent-launch-picker-search'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
 
@@ -105,6 +106,7 @@ export function AgentPickerSearchResults({
             <span className="min-w-0 flex-1 truncate">
               {[setup.model.label, effort?.label].filter(Boolean).join(' · ')}
             </span>
+            <OpenKodoModelBadge modelId={setup.model.id} />
             {setup.entry.defaultSurface === 'chat' && entrySetupLabel(setup.entry) ? (
               <span className="text-xs text-muted-foreground">{entrySetupLabel(setup.entry)}</span>
             ) : null}

@@ -18,6 +18,10 @@ import {
 } from '../../../opencode/model-launch/opencode-model-startup-plan'
 import { agentPromptRidesLaunchCommand } from '../../../../shared/agent-launch/startup/tui-agent-startup'
 import {
+  withOpenKodoProviderAgentArgs,
+  ensureOpenKodoProviderExtensionReady
+} from '../../../openkodo/harness-provider-extension'
+import {
   launchHostProvesAgentInFront,
   nameLocalTypedLineShell
 } from './agent-launch-typed-line-shell'
@@ -172,10 +176,14 @@ async function buildRuntimeAgentTerminalStartupOptions(
 ): Promise<TerminalCreateOptions> {
   // Repo display metadata may belong to another host; use the already-resolved PTY route for launch.
   const isRemote = Boolean(workspace.connectionId)
+  const shell = agentLaunchQuotingShell(runtime)
   const forceLine = opts.startupPromptCarry === 'force-line'
   // Create has no live PTY for later prompt delivery; refuse uncarryable text. force-line preserves createAgentSession's clean launch.
   if (opts.startupPrompt && !forceLine && !agentPromptRidesLaunchCommand(agent)) {
     throw new Error(`Agent ${agent} does not take a startup prompt on its launch command.`)
+  }
+  if (!isRemote) {
+    await ensureOpenKodoProviderExtensionReady()
   }
   const scope = {
     inputs: resolveWslHostAgentLaunchInputs(
@@ -185,8 +193,10 @@ async function buildRuntimeAgentTerminalStartupOptions(
         platform: runtime.platform,
         isRemote,
         ...(opts.agentArgs !== undefined ? { agentArgs: opts.agentArgs } : {}),
-        ...(opts.extraAgentArgs !== undefined ? { extraAgentArgs: opts.extraAgentArgs } : {}),
-        shell: agentLaunchQuotingShell(runtime),
+        extraAgentArgs: withOpenKodoProviderAgentArgs(agent, shell, opts.extraAgentArgs, {
+          remote: isRemote
+        }),
+        shell,
         sessionOptions: sessionOptions ?? host.toSessionOptions(opts.launchPreferences),
         ...(opts.suppressStartupUpdatePrompt ? { suppressStartupUpdatePrompt: true } : {})
       }),

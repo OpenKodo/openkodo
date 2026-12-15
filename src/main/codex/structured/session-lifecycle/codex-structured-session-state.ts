@@ -45,6 +45,8 @@ export type CodexStructuredLaunch = CodexBotLaunchOptions & {
   permissionPolicy?: CodexStructuredPermissionPolicy
   /** Open on the chosen model to avoid a first-turn switch. */
   model?: string
+  /** Provider for an OpenKodo model; ordinary Codex models leave it to config. */
+  modelProvider?: string
   /** Sealed child environment; envToDelete removes inherited keys. */
   env?: Record<string, string>
   envToDelete?: readonly string[]

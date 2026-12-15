@@ -89,7 +89,8 @@ export function planModelDiscovery(
   spec: AgentModelProbeSpec,
   agentCommandOverride?: string,
   backslash: CommandTemplateBackslash = 'escape',
-  strictMcp = true
+  strictMcp = true,
+  extraArgs: readonly string[] = []
 ): { ok: true; plan: CommitMessagePlan } | { ok: false; error: string } {
   const modelDiscovery = spec.modelDiscovery
   if (!modelDiscovery) {
@@ -109,7 +110,7 @@ export function planModelDiscovery(
     ok: true,
     plan: {
       binary: command.binary,
-      args: [...command.prefixArgs, ...args],
+      args: [...command.prefixArgs, ...args, ...extraArgs],
       stdinPayload: 'stdinPayload' in modelDiscovery ? (modelDiscovery.stdinPayload ?? null) : null,
       label: spec.label,
       ...(command.env ? { env: command.env } : {})

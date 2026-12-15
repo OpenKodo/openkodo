@@ -8,6 +8,7 @@ import {
   type ClaudeModelCatalogProbeDeps
 } from '../../../claude/model-catalog/claude-model-catalog-probe'
 import { createCodexModelCatalogProbe } from '../../../codex/structured/catalog/codex-model-catalog-probe'
+import { ensureOpenKodoProviderExtensionReady } from '../../../openkodo/harness-provider-extension'
 import type { AgentModelCatalogDiscovery } from '../../../native-chat/agent-model-catalog/agent-model-catalog-discovery'
 import type { StructuredAgentModelCatalogContext } from '../installation/structured-agent-runtime-registration-types'
 import type { StructuredAgentSessionRuntimeDeps } from '../installation/structured-agent-session-runtime-contract'
@@ -87,6 +88,16 @@ export function acpModelCatalogDiscovery(
   if (listings.length === 0 && spec.modelDiscovery.kind === 'unavailable') {
     return { kind: 'unavailable', reason: spec.modelDiscovery.reason }
   }
+  const probe = createAcpModelCatalogProbe(spec, {
+    resolveEnvironment: environment.resolveBaseEnvironment,
+    resolveSavedEnvironment: () => environment.resolveBaseEnvironment(true),
+    refreshEnvironmentAfterMiss: environment.refreshAfterMissingProgram,
+    dataDirectory: deps.stateDirectory,
+    ...(deps.resolveAgentLaunchEnv ? { resolveLaunchEnv: deps.resolveAgentLaunchEnv } : {}),
+    ...(deps.resolveAgentCommandSettings
+      ? { resolveCommandSettings: deps.resolveAgentCommandSettings }
+      : {})
+  })
   return {
     kind: 'probe',
     listingNamesConfiguredModel: listings.some((listing) => listing.listingNamesConfiguredModel),
@@ -94,15 +105,9 @@ export function acpModelCatalogDiscovery(
     ...(listings.some((listing) => listing.kind === 'session' && listing.listsOnDemand)
       ? { listsOnDemand: true as const }
       : {}),
-    probe: createAcpModelCatalogProbe(spec, {
-      resolveEnvironment: environment.resolveBaseEnvironment,
-      resolveSavedEnvironment: () => environment.resolveBaseEnvironment(true),
-      refreshEnvironmentAfterMiss: environment.refreshAfterMissingProgram,
-      dataDirectory: deps.stateDirectory,
-      ...(deps.resolveAgentLaunchEnv ? { resolveLaunchEnv: deps.resolveAgentLaunchEnv } : {}),
-      ...(deps.resolveAgentCommandSettings
-        ? { resolveCommandSettings: deps.resolveAgentCommandSettings }
-        : {})
-    })
+    probe: async (...args: Parameters<typeof probe>) => {
+      await ensureOpenKodoProviderExtensionReady()
+      return probe(...args)
+    }
   }
 }

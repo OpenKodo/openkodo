@@ -80,6 +80,16 @@ async function readUsage(): Promise<OpenKodoUsage | null> {
   }
 }
 
+/** Re-reads the plan's model list, rewrites the OpenCode provider, then refreshes usage. */
+export async function refreshOpenKodoProvider(): Promise<void> {
+  try {
+    await window.api.openkodo.refreshProvider()
+  } catch {
+    // Keep the last written provider; the status below still reports the account.
+  }
+  await refreshOpenKodoProviderAccount()
+}
+
 /**
  * Starts the host's sign-in and follows it until it settles. The sidebar and Settings share this
  * one flow, so a sign-in started in either place shows up as running in both.
