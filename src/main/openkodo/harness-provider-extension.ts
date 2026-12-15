@@ -157,6 +157,7 @@ function noProviderExtensionSource(): string {
 function providerExtensionSource(apiKey: string, snapshot: string): string {
   // The extension runs inside Pi/OMP and cannot import OpenKodo modules; keep it self-contained.
   return `// Written by OpenKodo. Registers the plan's models without touching the user's models.json.
+  // Contains your OpenKodo API key — do not share this file
 const API_KEY = ${JSON.stringify(apiKey)}
 const BASE = ${JSON.stringify(OPENKODO_API_BASE)}
 const PROVIDER_ID = ${JSON.stringify(OPENKODO_HARNESS_PROVIDER_ID)}
