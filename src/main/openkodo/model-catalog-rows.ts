@@ -120,13 +120,13 @@ function toolCallOf(model: RawModel): boolean {
 }
 
 function costOf(model: RawModel): OpenKodoModelCost | null {
-  // Public rows store 0 when a model has no standart rate. When standart if not defined, will use offpeak
-  const micros = (offpeak: number | undefined, standard: number | undefined): number =>
+  // Public rows store 0 when a model has no standard rate. When standard is not defined, fall back to offpeak
+  const micros = (standard: number | undefined, offpeak: number | undefined): number =>
     (standard || offpeak || 0) / 1_000_000
-  const input = micros(model.offpeak_input_price_micros_per_mtok, model.input_price_micros_per_mtok)
+  const input = micros(model.input_price_micros_per_mtok, model.offpeak_input_price_micros_per_mtok)
   const output = micros(
-    model.offpeak_output_price_micros_per_mtok,
-    model.output_price_micros_per_mtok
+    model.output_price_micros_per_mtok,
+    model.offpeak_output_price_micros_per_mtok
   )
   if (input === 0 && output === 0) {
     return null
@@ -136,8 +136,8 @@ function costOf(model: RawModel): OpenKodoModelCost | null {
     input,
     output,
     cacheRead: micros(
-      model.offpeak_cached_input_price_micros_per_mtok,
-      model.cached_input_price_micros_per_mtok
+      model.cached_input_price_micros_per_mtok,
+      model.offpeak_cached_input_price_micros_per_mtok
     ),
     ...(cacheWriteMicros === undefined || cacheWriteMicros === 0
       ? {}

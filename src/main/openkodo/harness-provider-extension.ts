@@ -213,12 +213,17 @@ export default function (pi) {
       })
       if (!response.ok) return
       const body = await response.json()
+      const priced = new Map(SNAPSHOT.map((model) => [model.id, model.cost]))
       const live = (body.data ?? [])
         .filter((row) => {
           const params = row.supported_parameters ?? []
           return params.length === 0 || params.includes('tools')
         })
-        .map(toModel)
+        .map((row) => {
+          const model = toModel(row)
+          const cost = priced.get(model.id)
+          return cost ? { ...model, cost } : model
+        })
       if (JSON.stringify(live) !== JSON.stringify(SNAPSHOT)) {
         pi.registerProvider(PROVIDER_ID, provider(live))
       }
