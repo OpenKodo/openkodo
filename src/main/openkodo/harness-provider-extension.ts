@@ -2,7 +2,7 @@
 // those harnesses without editing the user's models.json/models.yml. The extension file lives in
 // OpenKodo's own data directory and is passed with --extension on every app launch.
 
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { getProfileUserDataPath } from '../openkodo-profiles/profile-storage-paths'
@@ -12,6 +12,7 @@ import {
   quoteStartupArg,
   type AgentStartupShell
 } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 
 const EXTENSION_DIR = 'agent-provider-extensions'
 const EXTENSION_FILE = 'openkodo-provider.ts'
@@ -25,15 +26,14 @@ export function openKodoProviderExtensionPath(): string {
 }
 
 /** Writes the provider extension for the stored key; an empty key registers nothing. */
-export function installOpenKodoProviderExtension(
+export async function installOpenKodoProviderExtension(
   apiKey: string | null,
   models?: readonly OpenKodoCatalogModel[]
-): string {
+): Promise<string> {
   const key = apiKey?.trim() ?? ''
   const path = openKodoProviderExtensionPath()
   if (key && models === undefined && existsSync(path)) {
-    // Startup only has the key; keep the snapshot a sign-in or refresh already embedded.
-    const existing = readFileSync(path, 'utf8')
+    const existing = await readFile(path, 'utf8')
     if (existing.includes(`const API_KEY = ${JSON.stringify(key)}`)) {
       return path
     }
@@ -41,23 +41,23 @@ export function installOpenKodoProviderExtension(
   const source = key
     ? providerExtensionSource(key, modelSnapshot(models ?? []))
     : noProviderExtensionSource()
-  if (existsSync(path) && readFileSync(path, 'utf8') === source) {
+  if (existsSync(path) && (await readFile(path, 'utf8')) === source) {
     return path
   }
-  mkdirSync(dirname(path), { recursive: true })
+  await mkdir(dirname(path), { recursive: true })
   const staged = `${path}.${randomUUID()}.tmp`
   try {
-    writeFileSync(staged, source, { mode: 0o600 })
-    renameSync(staged, path)
+    await writeFile(staged, source, { mode: 0o600 })
+    await rename(staged, path)
   } catch (error) {
-    rmSync(staged, { force: true })
+    await rm(staged, { force: true })
     throw error
   }
   return path
 }
 
-export function removeOpenKodoProviderExtension(): void {
-  installOpenKodoProviderExtension(null)
+export async function removeOpenKodoProviderExtension(): Promise<void> {
+  await installOpenKodoProviderExtension(null)
 }
 
 let readiness: Promise<void> | null = null
@@ -67,11 +67,11 @@ export function ensureOpenKodoProviderExtensionReady(): Promise<void> {
   readiness ??= (async () => {
     const key = await readOpenKodoKey()
     if (!key) {
-      installOpenKodoProviderExtension(null)
+      await installOpenKodoProviderExtension(null)
       return
     }
     const models = await openKodoModelCatalog(key).catch(() => [])
-    installOpenKodoProviderExtension(key, models.length > 0 ? models : undefined)
+    await installOpenKodoProviderExtension(key, models.length > 0 ? models : undefined)
   })()
     .catch(() => undefined)
     .finally(() => {
@@ -157,7 +157,7 @@ function noProviderExtensionSource(): string {
 function providerExtensionSource(apiKey: string, snapshot: string): string {
   // The extension runs inside Pi/OMP and cannot import OpenKodo modules; keep it self-contained.
   return `// Written by OpenKodo. Registers the plan's models without touching the user's models.json.
-  // Contains your OpenKodo API key — do not share this file
+// Contains your OpenKodo API key — do not share this file
 const API_KEY = ${JSON.stringify(apiKey)}
 const BASE = ${JSON.stringify(OPENKODO_API_BASE)}
 const PROVIDER_ID = ${JSON.stringify(OPENKODO_HARNESS_PROVIDER_ID)}

@@ -70,7 +70,7 @@ async function applySignIn(body: SignInBody): Promise<OpenKodoLoginState> {
   const presets = openKodoModelsFromPresets(body.models ?? [])
   const models = await openKodoModelCatalog(body.api_key).catch(() => presets)
   const selectable = models.length > 0 ? models : presets
-  installOpenKodoProviderExtension(body.api_key, selectable)
+  await installOpenKodoProviderExtension(body.api_key, selectable)
   const configured = await configureOpenCodeForOpenKodo(body.api_key, selectable)
   return {
     status: 'connected',
@@ -209,7 +209,7 @@ export async function logoutOpenKodo(): Promise<void> {
   state = { status: 'idle' }
   invalidateOpenKodoModelCatalog()
   await removeOpenKodoFromOpenCode()
-  removeOpenKodoProviderExtension()
+  await removeOpenKodoProviderExtension()
   await clearOpenKodoKey()
 }
 
@@ -233,7 +233,7 @@ export async function refreshOpenKodoProviderConfig(): Promise<{
   if (models.length === 0) {
     return { ok: false, path, models: 0, error: 'The model list is unavailable right now.' }
   }
-  installOpenKodoProviderExtension(key, models)
+  await installOpenKodoProviderExtension(key, models)
   const configured = await configureOpenCodeForOpenKodo(key, models)
   return { ...configured, models: models.length }
 }
