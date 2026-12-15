@@ -120,9 +120,9 @@ function toolCallOf(model: RawModel): boolean {
 }
 
 function costOf(model: RawModel): OpenKodoModelCost | null {
-  // Public rows store 0 when a model has no standart rate. off-peak rate is deprecated
+  // Public rows store 0 when a model has no standart rate. When standart if not defined, will use offpeak
   const micros = (offpeak: number | undefined, standard: number | undefined): number =>
-    (standard || 0) / 1_000_000
+    (standard || offpeak || 0) / 1_000_000
   const input = micros(model.offpeak_input_price_micros_per_mtok, model.input_price_micros_per_mtok)
   const output = micros(
     model.offpeak_output_price_micros_per_mtok,
